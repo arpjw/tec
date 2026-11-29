@@ -10,4 +10,6 @@ Static site for The Epistemic Century. No build step; serve the repo root (e.g. 
   uv run --with weasyprint --with fonttools --with brotli python essay/src/build.py
   ```
 
+- Policy pages (`/legal/`, `/privacy/`, ...): edit `content/policies/<route>.md`, then run `python3 tools/build_pages.py`. It regenerates every `<route>/index.html` and the shared footer, including the footer in `index.html`. Effective and last-updated dates are set at the top of the script.
+- `vendor/pdfjs/`: self-hosted PDF.js 4.10.38 (Apache-2.0), so the site makes no third-party requests.
 - `fonts/`: Crimson Pro and Inter (SIL OFL, licenses alongside).
