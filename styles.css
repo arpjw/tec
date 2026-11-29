@@ -1,0 +1,54 @@
+@font-face { font-family: "Crimson Pro"; src: url("/fonts/crimson-pro-latin.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Crimson Pro"; src: url("/fonts/crimson-pro-latin-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --bg: #1c1c1c;
+  --ink: #f4f3ee;
+  --muted: #a3a19a;
+  --rule: #3a3936;
+  --serif: "Crimson Pro", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--sans); }
+a { color: inherit; }
+
+.page { max-width: 880px; margin: 0 auto; padding: clamp(3rem, 9vw, 6.5rem) clamp(1.25rem, 5vw, 2.5rem) 3rem; }
+
+.hero { text-align: center; }
+.logo { margin: 0 auto; width: min(100%, 520px); }
+.logo img { display: block; width: 100%; height: auto; }
+.headline {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(2.25rem, 6.2vw, 4.25rem);
+  line-height: 1.04; letter-spacing: -0.015em; margin: clamp(2.75rem, 8vw, 4.5rem) auto 0; max-width: 13em; text-wrap: balance;
+}
+.subline { font-size: clamp(0.95rem, 2.1vw, 1.0625rem); line-height: 1.6; color: var(--muted); margin: 1.35rem auto 0; max-width: 32em; text-wrap: balance; }
+
+.essay { margin-top: clamp(4rem, 11vw, 7rem); }
+.essay__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid var(--ink); padding-top: 1rem; margin-bottom: 1.5rem; }
+.essay__kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.4rem; }
+.essay__title { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.1; margin: 0; }
+.essay__download { flex: none; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+  border: 1px solid var(--ink); padding: 0.6rem 0.9rem; transition: background .15s, color .15s; }
+.essay__download:hover { background: var(--ink); color: var(--bg); }
+
+.reader { display: grid; gap: 1.25rem; min-height: 60vh; }
+.reader__page { background: #fbfaf6; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 18px 40px rgba(0,0,0,.45); aspect-ratio: 468 / 684; width: 100%; position: relative; }
+.reader__page canvas { display: block; width: 100%; height: 100%; }
+.reader__page .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; opacity: 1; }
+.reader__page .textLayer span, .reader__page .textLayer br { color: transparent; position: absolute; white-space: pre; transform-origin: 0 0; cursor: text; }
+.reader__page .textLayer ::selection { background: rgba(28, 90, 200, .25); }
+.reader__page .annotationLayer { position: absolute; inset: 0; }
+.reader__page .annotationLayer a { position: absolute; display: block; }
+.reader__fallback { text-align: center; color: var(--muted); }
+
+.foot { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: 0.75rem; color: var(--muted); text-align: center; letter-spacing: 0.04em; }
+
+@media (max-width: 540px) {
+  .essay__bar { align-items: flex-start; flex-direction: column; }
+}
+.reader__frame { width: 100%; height: 85vh; border: 0; background: #fbfaf6; }
