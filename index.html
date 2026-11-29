@@ -34,7 +34,14 @@
         <a class="essay__download" href="/essay/the-epistemic-century.pdf" download>Download PDF</a>
       </div>
       <div class="reader" id="reader" data-src="/essay/the-epistemic-century.pdf">
-        <noscript><p class="reader__fallback"><a href="/essay/the-epistemic-century.pdf">Read the essay (PDF)</a></p></noscript>
+        <div class="reader__nav reader__nav--prev"><button class="reader__arrow reader__arrow--prev" type="button" aria-label="Previous page" disabled>&lsaquo;</button></div>
+        <div class="reader__stage" aria-live="polite">
+          <div class="reader__page" id="reader-page">
+            <noscript><p class="reader__fallback"><a href="/essay/the-epistemic-century.pdf">Read the essay (PDF)</a></p></noscript>
+          </div>
+        </div>
+        <div class="reader__nav reader__nav--next"><button class="reader__arrow reader__arrow--next" type="button" aria-label="Next page" disabled>&rsaquo;</button></div>
+        <p class="reader__count"><span id="reader-current">1</span> / <span id="reader-total">&ndash;</span></p>
       </div>
     </section>
 
