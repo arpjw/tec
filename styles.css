@@ -25,6 +25,8 @@ a { color: inherit; }
   font-family: var(--serif); font-weight: 400; font-size: clamp(2.25rem, 6.2vw, 4.25rem);
   line-height: 1.04; letter-spacing: -0.015em; margin: clamp(2.75rem, 8vw, 4.5rem) auto 0; max-width: 13em; text-wrap: balance;
 }
+.subline a, .essay__note a { text-decoration: underline; text-decoration-color: #6a6862; text-underline-offset: 3px; transition: color .15s, text-decoration-color .15s; }
+.subline a:hover, .essay__note a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .subline { font-size: clamp(0.95rem, 2.1vw, 1.0625rem); line-height: 1.6; color: var(--muted); margin: 1.35rem auto 0; max-width: 32em; text-wrap: balance; }
 
 .essay { margin-top: clamp(4rem, 11vw, 7rem); }
