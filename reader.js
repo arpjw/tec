@@ -1,6 +1,6 @@
-import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
+import * as pdfjs from "/vendor/pdfjs/pdf.min.mjs";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
 
 const reader = document.getElementById("reader");
 const holder = document.getElementById("reader-page");
@@ -30,6 +30,7 @@ async function draw(n) {
   const viewport = page.getViewport({ scale: cssViewport.scale * Math.min(window.devicePixelRatio || 1, 2.5) });
 
   const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
   await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;

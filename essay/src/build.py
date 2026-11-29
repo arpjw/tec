@@ -39,7 +39,7 @@ def instance_fonts():
 def main():
     instance_fonts()
     out = SRC.parent / "the-epistemic-century.pdf"
-    HTML(SRC / "essay.html").write_pdf(out)
+    HTML(SRC / "essay.html").write_pdf(out, pdf_variant="pdf/ua-1")
     print(out)
 
 
