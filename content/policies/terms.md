@@ -77,11 +77,9 @@ Visitors should not submit sensitive financial information, account credentials,
 
 ### Applicable law
 
-These terms are subject to applicable United States federal law and relevant state law.
+These terms are governed by the laws of the State of Delaware, without regard to its conflict-of-laws principles, and by applicable United States federal law.
 
 Nothing in these terms deprives visitors of mandatory legal protections available in their jurisdiction.
-
-A specific governing law and dispute resolution provision may be added following legal review.
 
 ### Severability
 
