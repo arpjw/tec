@@ -3,6 +3,7 @@
 Static site for The Epistemic Century. No build step; serve the repo root (e.g. `python3 -m http.server`).
 
 - `index.html`, `styles.css`, `reader.js`: the page. `reader.js` renders the essay PDF inline with PDF.js (falls back to an `<iframe>`).
+- `assets/century.svg`: the hero grid, one column per year of the century; regenerate with `python3 tools/century_grid.py`.
 - `assets/tec-logo.svg`: full lockup, cream on #1C1C1C. `assets/tec-logo-ink.svg`: ink-only, transparent background for light surfaces. `assets/tec-mark.svg`: the TEC square.
 - `essay/the-epistemic-century.pdf`: Volume I. Source is `essay/src/essay.html` + `essay/src/print.css`; rebuild with
 
@@ -10,6 +11,6 @@ Static site for The Epistemic Century. No build step; serve the repo root (e.g. 
   uv run --with weasyprint --with fonttools --with brotli python essay/src/build.py
   ```
 
-- Policy pages (`/legal/`, `/privacy/`, ...): edit `content/policies/<route>.md`, then run `python3 tools/build_pages.py`. It regenerates every `<route>/index.html` and the shared footer, including the footer in `index.html`. Effective and last-updated dates are set at the top of the script.
+- Policy pages (`/legal/`, `/privacy/`, ...): edit `content/policies/<route>.md`, then run `python3 tools/build_pages.py`. It regenerates every `<route>/index.html` and the shared header and footer, including those in `index.html`. Effective and last-updated dates are set at the top of the script.
 - `vendor/pdfjs/`: self-hosted PDF.js 4.10.38 (Apache-2.0), so the site makes no third-party requests.
 - `fonts/`: Crimson Pro and Inter (SIL OFL, licenses alongside).

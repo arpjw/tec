@@ -88,6 +88,12 @@ try {
   total.textContent = doc.numPages;
   go(1);
 
+  document.querySelectorAll("a[data-page]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    go(Number(a.dataset.page));
+    reader.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }));
+
   prev.addEventListener("click", () => go(pageNum - 1));
   next.addEventListener("click", () => go(pageNum + 1));
 
