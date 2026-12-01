@@ -1,7 +1,3 @@
-import * as pdfjs from "/vendor/pdfjs/pdf.min.mjs";
-
-pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
-
 const reader = document.getElementById("reader");
 const holder = document.getElementById("reader-page");
 const stage = reader.querySelector(".reader__stage");
@@ -11,7 +7,9 @@ const current = document.getElementById("reader-current");
 const total = document.getElementById("reader-total");
 const src = reader.dataset.src;
 
+let pdfjs;
 let doc;
+let loading;
 let pageNum = 1;
 let renderToken = 0;
 const cache = new Map();
@@ -83,16 +81,11 @@ function inView() {
   return r.bottom > innerHeight * 0.25 && r.top < innerHeight * 0.75;
 }
 
-try {
+async function load() {
+  pdfjs = await import("/vendor/pdfjs/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
   doc = await pdfjs.getDocument(src).promise;
   total.textContent = doc.numPages;
-  go(1);
-
-  document.querySelectorAll("a[data-page]").forEach((a) => a.addEventListener("click", (e) => {
-    e.preventDefault();
-    go(Number(a.dataset.page));
-    reader.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  }));
 
   prev.addEventListener("click", () => go(pageNum - 1));
   next.addEventListener("click", () => go(pageNum + 1));
@@ -115,11 +108,37 @@ try {
 
   let width = holder.clientWidth;
   new ResizeObserver(() => {
-    if (Math.abs(holder.clientWidth - width) < 8) return;
+    if (!holder.clientWidth || Math.abs(holder.clientWidth - width) < 8) return;
     width = holder.clientWidth;
     draw(pageNum);
   }).observe(holder);
-} catch (err) {
-  console.error(err);
-  reader.innerHTML = `<iframe class="reader__frame" src="${src}#view=FitH" title="The Epistemic Century (PDF)"></iframe>`;
 }
+
+const toggle = document.querySelector("[data-reader-toggle]");
+const motion = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+function setOpen(open) {
+  reader.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.textContent = open ? "Close reader" : "Open reader";
+}
+
+async function open(n = pageNum) {
+  setOpen(true);
+  reader.scrollIntoView({ behavior: motion(), block: "start" });
+  try {
+    await (loading ??= load());
+    go(n);
+  } catch (err) {
+    console.error(err);
+    reader.innerHTML = `<iframe class="reader__frame" src="${src}#view=FitH" title="The Epistemic Century (PDF)"></iframe>`;
+  }
+}
+
+toggle.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (reader.hidden) open();
+  else setOpen(false);
+});
+document.querySelectorAll("[data-reader-open]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); open(); }));
+document.querySelectorAll("a[data-page]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); open(Number(a.dataset.page)); }));

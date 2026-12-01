@@ -9,8 +9,14 @@
   <meta property="og:title" content="The Epistemic Century">
   <meta property="og:description" content="The Future Belongs to Those Who Understand It.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="/assets/og.png">
+  <meta property="og:url" content="https://theepistemiccentury.com/">
+  <meta property="og:image" content="https://theepistemiccentury.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Epistemic Century">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://theepistemiccentury.com/assets/og.png">
+  <link rel="canonical" href="https://theepistemiccentury.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -24,7 +30,7 @@
   <header class="nav">
     <div class="nav__inner wrap">
       <a class="brand" href="/"><img src="/assets/tec-mark.svg" alt="" width="26" height="24"><span>The Epistemic Century</span></a>
-      <nav class="nav__links" aria-label="Primary"><a href="#firm">Firm</a><a href="#volume">Volume I</a><a href="#disclosures">Disclosures</a><a href="#faq">Questions</a></nav>
+      <nav class="nav__links" aria-label="Primary"><a href="#firm">Firm</a><a href="#writing">Writing</a><a href="#disclosures">Disclosures</a><a href="#faq">Questions</a></nav>
       <a class="button button--light nav__cta" href="/contact/">Contact</a>
     </div>
   </header>
@@ -38,7 +44,7 @@
           <h1 class="hero__title" id="hero-title">Understanding Precedes Conviction.</h1>
           <p class="hero__sub">A private investment and research firm founded by <a href="https://aryasomu.com">Arya&nbsp;Somu</a> in November&nbsp;2026.</p>
           <div class="hero__actions">
-            <a class="button button--light" href="#volume">Read Volume I</a>
+            <a class="button button--light" href="#volume-i">Read Volume I</a>
             <a class="button button--ghost" href="/essay/the-epistemic-century.pdf" download>Download PDF</a>
           </div>
         </div>
@@ -56,34 +62,33 @@
       </div>
     </section>
 
-    <section class="volume" id="volume" aria-labelledby="essay-title">
+    <section class="volume" id="writing" aria-labelledby="writing-title">
       <div class="wrap section">
-        <div class="volume__head">
-          <div>
+        <div class="split writing">
+          <div class="split__head">
+            <h2 class="h2" id="writing-title">Writing</h2>
+          </div>
+          <ol class="writing__list">
+            <li><a href="#volume-i"><span class="writing__num">I</span><span class="writing__title">The Epistemic Century</span><span class="writing__meta">Arya Somu</span><span class="writing__meta">20 pages</span><span class="writing__date">Oct 2026</span></a></li>
+          </ol>
+        </div>
+
+        <article class="volume__card" id="volume-i" aria-labelledby="essay-title">
+          <a class="volume__cover" href="/essay/the-epistemic-century.pdf" data-reader-open aria-label="Open Volume I in the reader">
+            <img src="/assets/volume-i-cover.webp" alt="" width="720" height="1053">
+          </a>
+          <div class="volume__body">
             <p class="kicker">Volume I &middot; October 2026</p>
-            <h2 class="h2" id="essay-title">The Epistemic Century</h2>
-            <p class="volume__note">The founding essay, by <a href="https://aryasomu.com">Arya Somu</a>. Twenty pages on the plumbing of belief.</p>
-          </div>
-          <div class="volume__actions">
-            <a class="button button--ghost" href="https://aryasomu.com/writing/the-epistemic-century">Read online <span aria-hidden="true">&nearr;</span></a>
-            <a class="button button--light" href="/essay/the-epistemic-century.pdf" download>Download PDF</a>
-          </div>
-        </div>
-
-        <div class="reader" id="reader" role="region" aria-roledescription="document viewer" aria-label="The Epistemic Century, Volume I (PDF viewer)" data-src="/essay/the-epistemic-century.pdf">
-          <div class="reader__nav reader__nav--prev"><button class="reader__arrow reader__arrow--prev" type="button" aria-label="Previous page" disabled>&lsaquo;</button></div>
-          <div class="reader__stage">
-            <div class="reader__page" id="reader-page">
-              <noscript><p class="reader__fallback"><a href="/essay/the-epistemic-century.pdf">Read the essay (PDF)</a></p></noscript>
+            <h3 class="h2" id="essay-title">The Epistemic Century</h3>
+            <p class="volume__note">The founding essay, by <a href="https://aryasomu.com">Arya Somu</a>. Twenty pages on how AI could change the institutions that generate, test, fund, and act on claims.</p>
+            <div class="volume__actions">
+              <a class="button button--light" href="/essay/the-epistemic-century.pdf" data-reader-toggle aria-controls="reader" aria-expanded="false">Open reader</a>
+              <a class="button button--ghost" href="/essay/the-epistemic-century.pdf" download>Download PDF</a>
+              <a class="button button--ghost" href="https://aryasomu.com/writing/the-epistemic-century">Read online <span aria-hidden="true">&nearr;</span></a>
             </div>
-          </div>
-          <div class="reader__nav reader__nav--next"><button class="reader__arrow reader__arrow--next" type="button" aria-label="Next page" disabled>&rsaquo;</button></div>
-          <p class="reader__count" aria-live="polite"><span class="visually-hidden">Page </span><span id="reader-current">1</span><span aria-hidden="true"> / </span><span class="visually-hidden"> of </span><span id="reader-total">&ndash;</span></p>
-        </div>
-
-        <div class="contents">
-          <h3 class="contents__title">Contents</h3>
-          <ol class="contents__list">
+            <div class="contents">
+              <h4 class="contents__title">Contents</h4>
+              <ol class="contents__list">
             <li><a href="/essay/the-epistemic-century.pdf#page=3" data-page="3"><span class="contents__num">01</span><span class="contents__name">The bottleneck was never intelligence</span><span class="contents__page">3</span></a></li>
             <li><a href="/essay/the-epistemic-century.pdf#page=4" data-page="4"><span class="contents__num">02</span><span class="contents__name">What actually changes, mechanically</span><span class="contents__page">4</span></a></li>
             <li><a href="/essay/the-epistemic-century.pdf#page=5" data-page="5"><span class="contents__num">03</span><span class="contents__name">Institutions as epistemic machines</span><span class="contents__page">5</span></a></li>
@@ -99,6 +104,17 @@
             <li><a href="/essay/the-epistemic-century.pdf#page=18" data-page="18"><span class="contents__num">13</span><span class="contents__name">Why write this down now</span><span class="contents__page">18</span></a></li>
             <li><a href="/essay/the-epistemic-century.pdf#page=19" data-page="19"><span class="contents__num">&mdash;</span><span class="contents__name">Notes</span><span class="contents__page">19</span></a></li>
           </ol>
+            </div>
+          </div>
+        </article>
+
+        <div class="reader" id="reader" hidden role="region" aria-roledescription="document viewer" aria-label="The Epistemic Century, Volume I (PDF viewer)" data-src="/essay/the-epistemic-century.pdf">
+          <div class="reader__nav reader__nav--prev"><button class="reader__arrow reader__arrow--prev" type="button" aria-label="Previous page" disabled>&lsaquo;</button></div>
+          <div class="reader__stage">
+            <div class="reader__page" id="reader-page"></div>
+          </div>
+          <div class="reader__nav reader__nav--next"><button class="reader__arrow reader__arrow--next" type="button" aria-label="Next page" disabled>&rsaquo;</button></div>
+          <p class="reader__count" aria-live="polite"><span class="visually-hidden">Page </span><span id="reader-current">1</span><span aria-hidden="true"> / </span><span class="visually-hidden"> of </span><span id="reader-total">&ndash;</span></p>
         </div>
       </div>
     </section>
@@ -161,11 +177,13 @@
       <nav class="foot__cols" aria-label="Legal and policies">
         <div><p class="foot__label">Disclosures</p><ul><li><a href="/legal/">Legal Disclosures</a></li><li><a href="/risk/">Investment Risk</a></li><li><a href="/conflicts/">Conflicts of Interest</a></li><li><a href="/editorial/">Editorial Standards</a></li></ul></div>
         <div><p class="foot__label">Policies</p><ul><li><a href="/terms/">Terms of Use</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/accessibility/">Accessibility</a></li><li><a href="/copyright/">Copyright</a></li><li><a href="/security/">Security</a></li></ul></div>
-        <div><p class="foot__label">Firm</p><ul><li><a href="#firm">The Firm</a></li><li><a href="#volume">Volume I</a></li><li><a href="#faq">Questions</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+        <div><p class="foot__label">Firm</p><ul><li><a href="#firm">The Firm</a></li><li><a href="#writing">Writing</a></li><li><a href="#faq">Questions</a></li><li><a href="/contact/">Contact</a></li></ul></div>
       </nav>
       <p class="foot__disclaimer">The Epistemic Century is privately capitalized and does not accept external investor capital. Publications are provided for informational and research purposes and do not constitute personalized investment advice or an offer to buy or sell securities.</p>
-      <img class="foot__logo" src="/assets/tec-logo.svg" alt="The Epistemic Century" width="1566" height="484">
-      <p class="foot__copy"><span>&copy; 2026 The Epistemic Century LLC. All rights reserved.</span><span>Delaware</span></p>
+      <div class="foot__base">
+        <img class="foot__logo" src="/assets/tec-logo.svg" alt="The Epistemic Century" width="1566" height="484">
+        <p class="foot__copy">&copy; 2026 The Epistemic Century LLC.<br>All rights reserved.</p>
+      </div>
     </div>
   </footer>
   <!-- footer:end -->
