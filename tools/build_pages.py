@@ -1,4 +1,4 @@
-"""Render content/policies/*.md to /<route>/index.html and write the shared footer into every page.
+"""Render content/policies/*.md to /<route>/index.html and write the shared header and footer into every page.
 
 Run from the repo root: python3 tools/build_pages.py
 """
@@ -11,11 +11,13 @@ POLICIES = ROOT / "content" / "policies"
 EFFECTIVE = "November 28, 2026"
 UPDATED = "November 28, 2026"
 
-FOOTER_ROWS = [
-    [("legal", "Legal Disclosures"), ("risk", "Investment Risk"), ("conflicts", "Conflicts of Interest")],
-    [("terms", "Terms of Use"), ("privacy", "Privacy Policy"), ("cookies", "Cookie Policy"), ("accessibility", "Accessibility")],
-    [("editorial", "Editorial Standards"), ("copyright", "Copyright"), ("security", "Security"), ("contact", "Contact")],
+FOOTER_COLUMNS = [
+    ("Disclosures", [("legal", "Legal Disclosures"), ("risk", "Investment Risk"), ("conflicts", "Conflicts of Interest"), ("editorial", "Editorial Standards")]),
+    ("Policies", [("terms", "Terms of Use"), ("privacy", "Privacy Policy"), ("cookies", "Cookie Policy"), ("accessibility", "Accessibility"), ("copyright", "Copyright"), ("security", "Security")]),
+    ("Firm", [("#firm", "The Firm"), ("#volume", "Volume I"), ("#faq", "Questions"), ("contact", "Contact")]),
 ]
+NAV = [("#firm", "Firm"), ("#volume", "Volume I"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
+EMAIL = "contact@theepistemiccentury.com"
 DISCLAIMER = (
     "The Epistemic Century is privately capitalized and does not accept external investor capital. "
     "Publications are provided for informational and research purposes and do not constitute personalized "
@@ -23,24 +25,55 @@ DISCLAIMER = (
 )
 
 
+def href(route, home):
+    if route.startswith("#"):
+        return route if home else f"/{route}"
+    return f"/{route}/"
+
+
+def header(current=None):
+    home = current is None
+    links = "".join(f'<a href="{href(r, home)}">{label}</a>' for r, label in NAV)
+    contact_attr = ' aria-current="page"' if current == "contact" else ""
+    return (
+        '<!-- header:start -->\n'
+        '  <header class="nav">\n'
+        '    <div class="nav__inner wrap">\n'
+        '      <a class="brand" href="/"><img src="/assets/tec-mark.svg" alt="" width="26" height="24"><span>The Epistemic Century</span></a>\n'
+        f'      <nav class="nav__links" aria-label="Primary">{links}</nav>\n'
+        f'      <a class="button button--light nav__cta" href="/contact/"{contact_attr}>Contact</a>\n'
+        '    </div>\n'
+        '  </header>\n'
+        '  <!-- header:end -->'
+    )
+
+
 def footer(current=None):
-    rows = []
-    for row in FOOTER_ROWS:
-        links = []
-        for route, label in row:
+    home = current is None
+    cols = []
+    for title, links in FOOTER_COLUMNS:
+        items = []
+        for route, label in links:
             attr = ' aria-current="page"' if route == current else ""
-            links.append(f'<li><a href="/{route}/"{attr}>{label}</a></li>')
-        rows.append(f'        <ul class="foot__row">{"".join(links)}</ul>')
+            items.append(f'<li><a href="{href(route, home)}"{attr}>{label}</a></li>')
+        cols.append(f'        <div><p class="foot__label">{title}</p><ul>{"".join(items)}</ul></div>')
     return (
         '<!-- footer:start -->\n'
-        '    <footer class="foot">\n'
-        '      <nav class="foot__links" aria-label="Legal and policies">\n'
-        + "\n".join(rows) + "\n"
+        '  <footer class="foot">\n'
+        '    <div class="wrap">\n'
+        '      <div class="foot__top">\n'
+        '        <p class="foot__motto">Understanding precedes conviction.</p>\n'
+        f'        <a class="foot__mail" href="mailto:{EMAIL}">{EMAIL} <span aria-hidden="true">&nearr;</span></a>\n'
+        '      </div>\n'
+        '      <nav class="foot__cols" aria-label="Legal and policies">\n'
+        + "\n".join(cols) + "\n"
         '      </nav>\n'
         f'      <p class="foot__disclaimer">{DISCLAIMER}</p>\n'
-        '      <p class="foot__copy">&copy; 2026 The Epistemic Century LLC. All rights reserved.</p>\n'
-        '    </footer>\n'
-        '    <!-- footer:end -->'
+        '      <img class="foot__logo" src="/assets/tec-logo.svg" alt="The Epistemic Century" width="1566" height="484">\n'
+        '      <p class="foot__copy"><span>&copy; 2026 The Epistemic Century LLC. All rights reserved.</span><span>Delaware</span></p>\n'
+        '    </div>\n'
+        '  </footer>\n'
+        '  <!-- footer:end -->'
     )
 
 
@@ -83,21 +116,24 @@ PAGE = """<!DOCTYPE html>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="doc-page">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="page page--doc">
-    <a class="home-link" href="/">&larr; Home</a>
-    <main class="doc" id="main">
-      <header class="doc__head">
+  {header}
+  <main class="doc" id="main">
+    <header class="doc__head">
+      <div class="wrap">
+        <p class="kicker">The Epistemic Century</p>
         <h1>{title}</h1>
         <dl class="doc__dates"><div><dt>Effective</dt><dd>{effective}</dd></div><div><dt>Last updated</dt><dd>{updated}</dd></div></dl>
-      </header>
+      </div>
+    </header>
+    <div class="wrap doc__layout">
       <div class="doc__body">
         {body}
       </div>
-    </main>
-    {footer}
-  </div>
+    </div>
+  </main>
+  {footer}
 </body>
 </html>
 """
@@ -109,10 +145,11 @@ def main():
         title, body = render(md.read_text())
         out = ROOT / route / "index.html"
         out.parent.mkdir(exist_ok=True)
-        out.write_text(PAGE.format(title=html.escape(title), body=body, effective=EFFECTIVE, updated=UPDATED, footer=footer(route)))
+        out.write_text(PAGE.format(title=html.escape(title), body=body, effective=EFFECTIVE, updated=UPDATED, header=header(route), footer=footer(route)))
         print(out.relative_to(ROOT))
     index = ROOT / "index.html"
     text = index.read_text()
+    text = re.sub(r"<!-- header:start -->.*?<!-- header:end -->", lambda _: header(), text, flags=re.S)
     text = re.sub(r"<!-- footer:start -->.*?<!-- footer:end -->", lambda _: footer(), text, flags=re.S)
     index.write_text(text)
 

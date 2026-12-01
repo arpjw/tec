@@ -10,15 +10,26 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="doc-page">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="page page--doc">
-    <a class="home-link" href="/">&larr; Home</a>
-    <main class="doc" id="main">
-      <header class="doc__head">
+  <!-- header:start -->
+  <header class="nav">
+    <div class="nav__inner wrap">
+      <a class="brand" href="/"><img src="/assets/tec-mark.svg" alt="" width="26" height="24"><span>The Epistemic Century</span></a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#firm">Firm</a><a href="/#volume">Volume I</a><a href="/#disclosures">Disclosures</a><a href="/#faq">Questions</a></nav>
+      <a class="button button--light nav__cta" href="/contact/">Contact</a>
+    </div>
+  </header>
+  <!-- header:end -->
+  <main class="doc" id="main">
+    <header class="doc__head">
+      <div class="wrap">
+        <p class="kicker">The Epistemic Century</p>
         <h1>Copyright and Intellectual Property</h1>
         <dl class="doc__dates"><div><dt>Effective</dt><dd>November 28, 2026</dd></div><div><dt>Last updated</dt><dd>November 28, 2026</dd></div></dl>
-      </header>
+      </div>
+    </header>
+    <div class="wrap doc__layout">
       <div class="doc__body">
         <h2 id="ownership">Ownership</h2>
         <p>Copyright in materials published on this website is held by The Epistemic Century LLC, the relevant individual authors, or identified third-party rights holders, as applicable.</p>
@@ -49,18 +60,25 @@
         <h2 id="permissions">Permissions</h2>
         <p>Licensing and republication inquiries may be directed to <a href="mailto:contact@theepistemiccentury.com">contact@theepistemiccentury.com</a>.</p>
       </div>
-    </main>
-    <!-- footer:start -->
-    <footer class="foot">
-      <nav class="foot__links" aria-label="Legal and policies">
-        <ul class="foot__row"><li><a href="/legal/">Legal Disclosures</a></li><li><a href="/risk/">Investment Risk</a></li><li><a href="/conflicts/">Conflicts of Interest</a></li></ul>
-        <ul class="foot__row"><li><a href="/terms/">Terms of Use</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/accessibility/">Accessibility</a></li></ul>
-        <ul class="foot__row"><li><a href="/editorial/">Editorial Standards</a></li><li><a href="/copyright/" aria-current="page">Copyright</a></li><li><a href="/security/">Security</a></li><li><a href="/contact/">Contact</a></li></ul>
+    </div>
+  </main>
+  <!-- footer:start -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot__top">
+        <p class="foot__motto">Understanding precedes conviction.</p>
+        <a class="foot__mail" href="mailto:contact@theepistemiccentury.com">contact@theepistemiccentury.com <span aria-hidden="true">&nearr;</span></a>
+      </div>
+      <nav class="foot__cols" aria-label="Legal and policies">
+        <div><p class="foot__label">Disclosures</p><ul><li><a href="/legal/">Legal Disclosures</a></li><li><a href="/risk/">Investment Risk</a></li><li><a href="/conflicts/">Conflicts of Interest</a></li><li><a href="/editorial/">Editorial Standards</a></li></ul></div>
+        <div><p class="foot__label">Policies</p><ul><li><a href="/terms/">Terms of Use</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/accessibility/">Accessibility</a></li><li><a href="/copyright/" aria-current="page">Copyright</a></li><li><a href="/security/">Security</a></li></ul></div>
+        <div><p class="foot__label">Firm</p><ul><li><a href="/#firm">The Firm</a></li><li><a href="/#volume">Volume I</a></li><li><a href="/#faq">Questions</a></li><li><a href="/contact/">Contact</a></li></ul></div>
       </nav>
       <p class="foot__disclaimer">The Epistemic Century is privately capitalized and does not accept external investor capital. Publications are provided for informational and research purposes and do not constitute personalized investment advice or an offer to buy or sell securities.</p>
-      <p class="foot__copy">&copy; 2026 The Epistemic Century LLC. All rights reserved.</p>
-    </footer>
-    <!-- footer:end -->
-  </div>
+      <img class="foot__logo" src="/assets/tec-logo.svg" alt="The Epistemic Century" width="1566" height="484">
+      <p class="foot__copy"><span>&copy; 2026 The Epistemic Century LLC. All rights reserved.</span><span>Delaware</span></p>
+    </div>
+  </footer>
+  <!-- footer:end -->
 </body>
 </html>
