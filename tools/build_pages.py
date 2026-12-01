@@ -14,9 +14,10 @@ UPDATED = "November 28, 2026"
 FOOTER_COLUMNS = [
     ("Disclosures", [("legal", "Legal Disclosures"), ("risk", "Investment Risk"), ("conflicts", "Conflicts of Interest"), ("editorial", "Editorial Standards")]),
     ("Policies", [("terms", "Terms of Use"), ("privacy", "Privacy Policy"), ("cookies", "Cookie Policy"), ("accessibility", "Accessibility"), ("copyright", "Copyright"), ("security", "Security")]),
-    ("Firm", [("#firm", "The Firm"), ("#volume", "Volume I"), ("#faq", "Questions"), ("contact", "Contact")]),
+    ("Firm", [("#firm", "The Firm"), ("#writing", "Writing"), ("#faq", "Questions"), ("contact", "Contact")]),
 ]
-NAV = [("#firm", "Firm"), ("#volume", "Volume I"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
+NAV = [("#firm", "Firm"), ("#writing", "Writing"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
+SITE = "https://theepistemiccentury.com"
 EMAIL = "contact@theepistemiccentury.com"
 DISCLAIMER = (
     "The Epistemic Century is privately capitalized and does not accept external investor capital. "
@@ -69,8 +70,10 @@ def footer(current=None):
         + "\n".join(cols) + "\n"
         '      </nav>\n'
         f'      <p class="foot__disclaimer">{DISCLAIMER}</p>\n'
-        '      <img class="foot__logo" src="/assets/tec-logo.svg" alt="The Epistemic Century" width="1566" height="484">\n'
-        '      <p class="foot__copy"><span>&copy; 2026 The Epistemic Century LLC. All rights reserved.</span><span>Delaware</span></p>\n'
+        '      <div class="foot__base">\n'
+        '        <img class="foot__logo" src="/assets/tec-logo.svg" alt="The Epistemic Century" width="1566" height="484">\n'
+        '        <p class="foot__copy">&copy; 2026 The Epistemic Century LLC.<br>All rights reserved.</p>\n'
+        '      </div>\n'
         '    </div>\n'
         '  </footer>\n'
         '  <!-- footer:end -->'
@@ -111,6 +114,7 @@ PAGE = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1c1c1c">
   <title>{title} · The Epistemic Century</title>
+  {canonical}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -124,7 +128,7 @@ PAGE = """<!DOCTYPE html>
       <div class="wrap">
         <p class="kicker">The Epistemic Century</p>
         <h1>{title}</h1>
-        <dl class="doc__dates"><div><dt>Effective</dt><dd>{effective}</dd></div><div><dt>Last updated</dt><dd>{updated}</dd></div></dl>
+        {dates}
       </div>
     </header>
     <div class="wrap doc__layout">
@@ -139,14 +143,28 @@ PAGE = """<!DOCTYPE html>
 """
 
 
+DATES = f'<dl class="doc__dates"><div><dt>Effective</dt><dd>{EFFECTIVE}</dd></div><div><dt>Last updated</dt><dd>{UPDATED}</dd></div></dl>'
+NOT_FOUND = (
+    '<p>The page you are looking for does not exist or has moved.</p>\n'
+    '        <p><a href="/">Return to the home page</a> or <a href="/essay/the-epistemic-century.pdf">read Volume I (PDF)</a>.</p>'
+)
+
+
 def main():
+    routes = []
     for md in sorted(POLICIES.glob("*.md")):
         route = md.stem
         title, body = render(md.read_text())
         out = ROOT / route / "index.html"
         out.parent.mkdir(exist_ok=True)
-        out.write_text(PAGE.format(title=html.escape(title), body=body, effective=EFFECTIVE, updated=UPDATED, header=header(route), footer=footer(route)))
+        out.write_text(PAGE.format(title=html.escape(title), body=body, dates=DATES, canonical=f'<link rel="canonical" href="{SITE}/{route}/">', header=header(route), footer=footer(route)))
         print(out.relative_to(ROOT))
+        routes.append(route)
+    (ROOT / "404.html").write_text(PAGE.format(title="Page not found", body=NOT_FOUND, dates="", canonical='<meta name="robots" content="noindex">', header=header("404"), footer=footer("404")))
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    urls = "".join(f"  <url><loc>{SITE}/{r + '/' if r else ''}</loc></url>\n" for r in [""] + routes)
+    (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    print("404.html robots.txt sitemap.xml")
     index = ROOT / "index.html"
     text = index.read_text()
     text = re.sub(r"<!-- header:start -->.*?<!-- header:end -->", lambda _: header(), text, flags=re.S)

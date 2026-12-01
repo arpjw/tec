@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theepistemiccentury.com/sitemap.xml
