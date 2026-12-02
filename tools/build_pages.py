@@ -1,9 +1,13 @@
-"""Render content/policies/*.md to /<route>/index.html and write the shared header and footer into every page.
+"""Render content/policies/*.md to /<route>/index.html, each WRITING entry to /writing/<slug>/index.html,
+write feed.xml, sitemap.xml, robots.txt and 404.html, and write the shared header and footer into every page.
 
 Run from the repo root: python3 tools/build_pages.py
 """
 import html
+import json
 import re
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,11 +18,28 @@ UPDATED = "November 28, 2026"
 FOOTER_COLUMNS = [
     ("Disclosures", [("legal", "Legal Disclosures"), ("risk", "Investment Risk"), ("conflicts", "Conflicts of Interest"), ("editorial", "Editorial Standards")]),
     ("Policies", [("terms", "Terms of Use"), ("privacy", "Privacy Policy"), ("cookies", "Cookie Policy"), ("accessibility", "Accessibility"), ("copyright", "Copyright"), ("security", "Security")]),
-    ("Firm", [("#firm", "The Firm"), ("#writing", "Writing"), ("#faq", "Questions"), ("contact", "Contact")]),
+    ("Firm", [("#firm", "The Firm"), ("#writing", "Writing"), ("#faq", "Questions"), ("contact", "Contact"), ("feed.xml", "RSS")]),
 ]
 NAV = [("#firm", "Firm"), ("#writing", "Writing"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
 SITE = "https://theepistemiccentury.com"
 EMAIL = "contact@theepistemiccentury.com"
+AUTHOR = {"@type": "Person", "name": "Arya Somu", "url": "https://aryasomu.com"}
+PUBLISHER = {"@type": "Organization", "name": "The Epistemic Century", "url": f"{SITE}/", "logo": f"{SITE}/favicon.png"}
+
+# Newest first. Each entry renders to /writing/<slug>/ from its HTML source's <article class="essay">.
+WRITING = [
+    {
+        "slug": "the-epistemic-century",
+        "volume": "I",
+        "title": "The Epistemic Century",
+        "dek": "How AI could change the institutions that generate, test, fund, and act on claims.",
+        "author": "Arya Somu",
+        "published": "2026-10-11",
+        "pages": 20,
+        "pdf": "/essay/the-epistemic-century.pdf",
+        "src": "essay/src/essay.html",
+    },
+]
 DISCLAIMER = (
     "The Epistemic Century is privately capitalized and does not accept external investor capital. "
     "Publications are provided for informational and research purposes and do not constitute personalized "
@@ -29,7 +50,7 @@ DISCLAIMER = (
 def href(route, home):
     if route.startswith("#"):
         return route if home else f"/{route}"
-    return f"/{route}/"
+    return f"/{route}" if "." in route else f"/{route}/"
 
 
 def header(current=None):
@@ -118,6 +139,7 @@ PAGE = """<!DOCTYPE html>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="The Epistemic Century" href="/feed.xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="doc-page">
@@ -149,6 +171,115 @@ NOT_FOUND = (
     '        <p><a href="/">Return to the home page</a> or <a href="/essay/the-epistemic-century.pdf">read Volume I (PDF)</a>.</p>'
 )
 
+ESSAY_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1c1c1c">
+  <title>{title} · The Epistemic Century</title>
+  <meta name="description" content="{dek}">
+  <meta name="author" content="{author}">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{dek}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{site}/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="{published}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{site}/assets/og.png">
+  <link rel="canonical" href="{url}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="The Epistemic Century" href="/feed.xml">
+  <link rel="preload" href="/fonts/crimson-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{ld}</script>
+</head>
+<body class="doc-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {header}
+  <main class="doc" id="main">
+    <header class="doc__head">
+      <div class="wrap">
+        <p class="kicker">Volume {volume} &middot; {date}</p>
+        <h1>{title}</h1>
+        <p class="doc__dek">{dek}</p>
+        <dl class="doc__dates"><div><dt>By</dt><dd>{author}</dd></div><div><dt>Length</dt><dd>{pages} pages</dd></div><div><dt>PDF</dt><dd><a href="{pdf}" download>Download</a></dd></div></dl>
+      </div>
+    </header>
+    <div class="wrap essay-layout">
+      <nav class="essay-toc" aria-label="Contents">
+        <p class="essay-toc__title">Contents</p>
+        <ol>{toc}</ol>
+      </nav>
+      <article class="prose">
+        {body}
+        <p class="prose__end"><a href="/#disclosures">Publication disclosures</a> &middot; <a href="{pdf}" download>Download the PDF</a></p>
+      </article>
+    </div>
+  </main>
+  {footer}
+</body>
+</html>
+"""
+
+
+def essay(entry):
+    src = (ROOT / entry["src"]).read_text()
+    body = re.search(r'<article class="essay">(.*?)</article>', src, re.S).group(1)
+    body = re.sub(r'\s*<header class="essay-head">.*?</header>', "", body, flags=re.S).strip()
+    toc = "".join(
+        f'<li><a href="#{id_}">{re.sub(r"<.*?>", "", short or full)}</a></li>'
+        for id_, short, full in re.findall(r'<h2 id="([^"]+)"(?: data-short="([^"]+)")?>(.*?)</h2>', body)
+    ) + '<li><a href="#notes">Notes</a></li>'
+    url = f"{SITE}/writing/{entry['slug']}/"
+    published = datetime.fromisoformat(entry["published"])
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": entry["title"],
+        "description": entry["dek"],
+        "author": AUTHOR,
+        "publisher": PUBLISHER,
+        "datePublished": entry["published"],
+        "image": f"{SITE}/assets/og.png",
+        "url": url,
+        "mainEntityOfPage": url,
+        "encoding": {"@type": "MediaObject", "contentUrl": SITE + entry["pdf"], "encodingFormat": "application/pdf"},
+    }
+    return ESSAY_PAGE.format(
+        title=html.escape(entry["title"]), dek=html.escape(entry["dek"]), author=html.escape(entry["author"]),
+        volume=entry["volume"], date=published.strftime("%B %Y"), published=entry["published"], pages=entry["pages"],
+        pdf=entry["pdf"], url=url, site=SITE, toc=toc, body=body, ld=json.dumps(ld, ensure_ascii=False),
+        header=header("writing"), footer=footer("writing"),
+    )
+
+
+def feed():
+    items = []
+    for e in WRITING:
+        url = f"{SITE}/writing/{e['slug']}/"
+        date = format_datetime(datetime.fromisoformat(e["published"]).replace(tzinfo=timezone.utc))
+        items.append(
+            f"    <item>\n      <title>{html.escape(e['title'])}</title>\n      <link>{url}</link>\n      <guid>{url}</guid>\n"
+            f"      <pubDate>{date}</pubDate>\n      <author>{EMAIL} ({html.escape(e['author'])})</author>\n"
+            f"      <description>{html.escape(e['dek'])}</description>\n"
+            f'      <enclosure url="{SITE}{e["pdf"]}" length="{(ROOT / e["pdf"].lstrip("/")).stat().st_size}" type="application/pdf"/>\n    </item>\n'
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n'
+        "    <title>The Epistemic Century</title>\n"
+        f"    <link>{SITE}/</link>\n"
+        f'    <atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>\n'
+        "    <description>Writing from The Epistemic Century, a private investment and research firm.</description>\n"
+        "    <language>en</language>\n"
+        f"{''.join(items)}  </channel>\n</rss>\n"
+    )
+
 
 def main():
     routes = []
@@ -161,10 +292,17 @@ def main():
         print(out.relative_to(ROOT))
         routes.append(route)
     (ROOT / "404.html").write_text(PAGE.format(title="Page not found", body=NOT_FOUND, dates="", canonical='<meta name="robots" content="noindex">', header=header("404"), footer=footer("404")))
+    for entry in WRITING:
+        out = ROOT / "writing" / entry["slug"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(essay(entry))
+        print(out.relative_to(ROOT))
+        routes.append(f"writing/{entry['slug']}")
+    (ROOT / "feed.xml").write_text(feed())
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     urls = "".join(f"  <url><loc>{SITE}/{r + '/' if r else ''}</loc></url>\n" for r in [""] + routes)
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
-    print("404.html robots.txt sitemap.xml")
+    print("404.html feed.xml robots.txt sitemap.xml")
     index = ROOT / "index.html"
     text = index.read_text()
     text = re.sub(r"<!-- header:start -->.*?<!-- header:end -->", lambda _: header(), text, flags=re.S)

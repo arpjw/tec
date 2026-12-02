@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>The Epistemic Century</title>
+    <link>https://theepistemiccentury.com/</link>
+    <atom:link href="https://theepistemiccentury.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Writing from The Epistemic Century, a private investment and research firm.</description>
+    <language>en</language>
+    <item>
+      <title>The Epistemic Century</title>
+      <link>https://theepistemiccentury.com/writing/the-epistemic-century/</link>
+      <guid>https://theepistemiccentury.com/writing/the-epistemic-century/</guid>
+      <pubDate>Sun, 11 Oct 2026 00:00:00 +0000</pubDate>
+      <author>contact@theepistemiccentury.com (Arya Somu)</author>
+      <description>How AI could change the institutions that generate, test, fund, and act on claims.</description>
+      <enclosure url="https://theepistemiccentury.com/essay/the-epistemic-century.pdf" length="142006" type="application/pdf"/>
+    </item>
+  </channel>
+</rss>
