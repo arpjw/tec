@@ -86,6 +86,7 @@ async function load() {
   pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
   doc = await pdfjs.getDocument(src).promise;
   total.textContent = doc.numPages;
+  reader.classList.add("is-ready");
 
   prev.addEventListener("click", () => go(pageNum - 1));
   next.addEventListener("click", () => go(pageNum + 1));
@@ -119,6 +120,7 @@ const motion = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "
 
 function setOpen(open) {
   reader.hidden = !open;
+  if (!toggle) return;
   toggle.setAttribute("aria-expanded", String(open));
   toggle.textContent = open ? "Close reader" : "Open reader";
 }
@@ -135,10 +137,16 @@ async function open(n = pageNum) {
   }
 }
 
-toggle.addEventListener("click", (e) => {
+toggle?.addEventListener("click", (e) => {
   e.preventDefault();
   if (reader.hidden) open();
   else setOpen(false);
 });
 document.querySelectorAll("[data-reader-open]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); open(); }));
 document.querySelectorAll("a[data-page]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); open(Number(a.dataset.page)); }));
+
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim());
+  b.textContent = "Copied";
+  setTimeout(() => { b.textContent = "Copy"; }, 1600);
+}));
