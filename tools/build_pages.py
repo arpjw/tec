@@ -23,6 +23,7 @@ FOOTER_COLUMNS = [
 NAV = [("#firm", "Firm"), ("#writing", "Writing"), ("research", "Research"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
 SITE = "https://theepistemiccentury.com"
 EMAIL = "contact@theepistemiccentury.com"
+X_URL = "https://x.com/EpistemicXXI"
 AUTHOR = {"@type": "Person", "name": "Arya Somu", "url": "https://aryasomu.com"}
 PUBLISHER = {"@type": "Organization", "name": "The Epistemic Century", "url": f"{SITE}/", "logo": f"{SITE}/favicon.png"}
 
@@ -140,7 +141,10 @@ def footer(current=None):
         '    <div class="wrap">\n'
         '      <div class="foot__top">\n'
         '        <p class="foot__motto">Understanding precedes conviction.</p>\n'
-        f'        <a class="foot__mail" href="mailto:{EMAIL}">{EMAIL} <span aria-hidden="true">&nearr;</span></a>\n'
+        '        <p class="foot__links">\n'
+        f'          <a class="foot__mail" href="mailto:{EMAIL}">{EMAIL} <span aria-hidden="true">&nearr;</span></a>\n'
+        f'          <a class="foot__mail" href="{X_URL}" rel="me">X @EpistemicXXI <span aria-hidden="true">&nearr;</span></a>\n'
+        '        </p>\n'
         '      </div>\n'
         '      <nav class="foot__cols" aria-label="Legal and policies">\n'
         + "\n".join(cols) + "\n"
@@ -158,6 +162,7 @@ def footer(current=None):
 
 def inline(text):
     text = html.escape(text, quote=False)
+    text = re.sub(r"\[(.+?)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(https://[^\s<]+?)(?=[.,;:]?(?:\s|$))", r'<a href="\1">\1</a>', text)
     text = re.sub(r"\b([\w.+-]+@[\w-]+\.[\w.]+\w)", r'<a href="mailto:\1">\1</a>', text)
@@ -244,6 +249,7 @@ ESSAY_PAGE = """<!DOCTYPE html>
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="{published}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@EpistemicXXI">
   <meta name="twitter:image" content="{site}/assets/og.png">
   <link rel="canonical" href="{url}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
