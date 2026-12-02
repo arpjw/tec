@@ -18,9 +18,9 @@ UPDATED = "November 28, 2026"
 FOOTER_COLUMNS = [
     ("Disclosures", [("legal", "Legal Disclosures"), ("risk", "Investment Risk"), ("conflicts", "Conflicts of Interest"), ("editorial", "Editorial Standards")]),
     ("Policies", [("terms", "Terms of Use"), ("privacy", "Privacy Policy"), ("cookies", "Cookie Policy"), ("accessibility", "Accessibility"), ("copyright", "Copyright"), ("security", "Security")]),
-    ("Firm", [("#firm", "The Firm"), ("#writing", "Writing"), ("#faq", "Questions"), ("contact", "Contact"), ("feed.xml", "RSS")]),
+    ("Firm", [("#firm", "The Firm"), ("#writing", "Writing"), ("research", "Research Agenda"), ("#faq", "Questions"), ("contact", "Contact"), ("feed.xml", "RSS")]),
 ]
-NAV = [("#firm", "Firm"), ("#writing", "Writing"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
+NAV = [("#firm", "Firm"), ("#writing", "Writing"), ("research", "Research"), ("#disclosures", "Disclosures"), ("#faq", "Questions")]
 SITE = "https://theepistemiccentury.com"
 EMAIL = "contact@theepistemiccentury.com"
 AUTHOR = {"@type": "Person", "name": "Arya Somu", "url": "https://aryasomu.com"}
@@ -40,6 +40,61 @@ WRITING = [
         "src": "essay/src/essay.html",
     },
 ]
+AGENDA = [
+    ('Intelligence and labor', [
+        'The economics of artificial intelligence and machine abundance',
+        'The commoditization of cognitive labor',
+        'The changing economic value of human intelligence',
+        'The economics of autonomous enterprises',
+        'Robotics and the automation of the physical economy',
+        'The future of employment, wages, and wealth distribution',
+        'Monetary and fiscal policy in a post-labor economy',
+    ]),
+    ('Power and governance', [
+        'The political economy of artificial general intelligence',
+        'Recursive self-improvement and the intelligence explosion',
+        'The emergence of sovereign artificial intelligence',
+        'The concentration of capital, intelligence, and institutional power',
+        'The empirical foundations and shortcomings of AI existential risk',
+        'The geopolitical implications of technological acceleration',
+    ]),
+    ('Knowledge and institutions', [
+        'Epistemic scarcity in an age of abundant information',
+        'The economics of knowledge production and discovery',
+        'Scientific discovery in the age of machine intelligence',
+        'Prediction markets as institutions of collective intelligence',
+        'The reliability of expert consensus under paradigm shifts',
+        'The limits of long-horizon forecasting',
+        'Institutional adaptation to accelerating technological change',
+        'The transition from an industrial civilization to an epistemic civilization',
+    ]),
+    ('Markets and capital', [
+        'Information asymmetry and the future of financial markets',
+        'The evolution of systematic investing in an AI-native economy',
+        'Capital allocation under radical technological uncertainty',
+        'The sustainability of frontier AI capital expenditure',
+        'The emergence of new asset classes in the intelligence economy',
+        'The long-term investment implications of technological discontinuities',
+    ]),
+    ('Compute, energy, and industry', [
+        'Semiconductor supply chains and computational sovereignty',
+        'Energy abundance as a prerequisite for technological progress',
+        'The economics of nuclear power and next-generation energy infrastructure',
+        'Physical bottlenecks to digital progress',
+        'American industrial competitiveness and technological leadership',
+        'Space industrialization and extraterrestrial economic development',
+        'Technological acceleration and environmental sustainability',
+    ]),
+    ('Progress and civilization', [
+        'The opportunity costs of technological stagnation',
+        'Longevity, biotechnology, and the economics of human health',
+        'Demographic decline and the future of economic growth',
+        'The philosophy of progress and civilizational optimism',
+        'The measurement of civilizational progress',
+        'The relationship between technological abundance and human flourishing',
+    ]),
+]
+
 DISCLAIMER = (
     "The Epistemic Century is privately capitalized and does not accept external investor capital. "
     "Publications are provided for informational and research purposes and do not constitute personalized "
@@ -55,7 +110,7 @@ def href(route, home):
 
 def header(current=None):
     home = current is None
-    links = "".join(f'<a href="{href(r, home)}">{label}</a>' for r, label in NAV)
+    links = "".join(f'<a href="{href(r, home)}"{' aria-current="page"' if r == current else ""}>{label}</a>' for r, label in NAV)
     contact_attr = ' aria-current="page"' if current == "contact" else ""
     return (
         '<!-- header:start -->\n'
@@ -154,7 +209,7 @@ PAGE = """<!DOCTYPE html>
       </div>
     </header>
     <div class="wrap doc__layout">
-      <div class="doc__body">
+      <div class="doc__body{wide}">
         {body}
       </div>
     </div>
@@ -281,6 +336,18 @@ def feed():
     )
 
 
+def research():
+    themes = "\n".join(
+        f'          <section class="agenda__theme"><h2>{html.escape(name)}</h2><ul>{"".join(f"<li>{html.escape(t)}</li>" for t in topics)}</ul></section>'
+        for name, topics in AGENDA
+    )
+    body = (
+        '<p class="agenda__intro">Questions we intend to work on in future volumes. Topics are listed by theme, not in order of publication.</p>\n'
+        f'        <div class="agenda__grid">\n{themes}\n        </div>'
+    )
+    return PAGE.format(title="Research Agenda", body=body, dates="", canonical=f'<link rel="canonical" href="{SITE}/research/">', header=header("research"), footer=footer("research"), wide=" doc__body--wide")
+
+
 def main():
     routes = []
     for md in sorted(POLICIES.glob("*.md")):
@@ -288,10 +355,15 @@ def main():
         title, body = render(md.read_text())
         out = ROOT / route / "index.html"
         out.parent.mkdir(exist_ok=True)
-        out.write_text(PAGE.format(title=html.escape(title), body=body, dates=DATES, canonical=f'<link rel="canonical" href="{SITE}/{route}/">', header=header(route), footer=footer(route)))
+        out.write_text(PAGE.format(title=html.escape(title), body=body, dates=DATES, canonical=f'<link rel="canonical" href="{SITE}/{route}/">', header=header(route), footer=footer(route), wide=""))
         print(out.relative_to(ROOT))
         routes.append(route)
-    (ROOT / "404.html").write_text(PAGE.format(title="Page not found", body=NOT_FOUND, dates="", canonical='<meta name="robots" content="noindex">', header=header("404"), footer=footer("404")))
+    (ROOT / "404.html").write_text(PAGE.format(title="Page not found", body=NOT_FOUND, dates="", canonical='<meta name="robots" content="noindex">', header=header("404"), footer=footer("404"), wide=""))
+    out = ROOT / "research" / "index.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(research())
+    print(out.relative_to(ROOT))
+    routes.append("research")
     for entry in WRITING:
         out = ROOT / "writing" / entry["slug"] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
