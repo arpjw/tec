@@ -4,6 +4,8 @@ The Epistemic Century welcomes correspondence concerning its research, publicati
 
 **General correspondence:** contact@theepistemiccentury.com
 
+**X:** [@EpistemicXXI](https://x.com/EpistemicXXI)
+
 For efficient handling, please identify the nature of your inquiry in the subject line.
 
 ### Research and editorial correspondence

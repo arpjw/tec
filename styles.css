@@ -152,6 +152,7 @@ img { display: block; max-width: 100%; height: auto; }
 .foot { background: var(--bg-2); color: var(--muted); padding-top: clamp(3.5rem, 8vw, 5.5rem); overflow: hidden; }
 .foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
 .foot__motto { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; color: var(--cream); letter-spacing: -0.01em; }
+.foot__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
 .foot__mail { font-size: 0.9375rem; color: var(--cream); text-decoration: underline; text-decoration-color: #5c5b57; text-underline-offset: 4px; }
 .foot__mail:hover { text-decoration-color: var(--cream); }
 .foot__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding: 2.5rem 0; }
