@@ -105,6 +105,7 @@ img { display: block; max-width: 100%; height: auto; }
   background: transparent; color: var(--cream); font: 300 1.7rem/1 var(--serif); padding: 0 0 0.2rem; cursor: pointer; transition: border-color .15s, background .15s, color .15s, opacity .15s; }
 @media (hover: hover) { .reader__arrow:hover:not(:disabled) { border-color: var(--cream); background: var(--cream); color: var(--ink); } }
 .reader__arrow:disabled { opacity: .25; cursor: default; }
+.reader:not(.is-ready) .reader__count { visibility: hidden; }
 .reader__count { grid-column: 1 / -1; text-align: center; margin-top: 1.25rem; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .reader__fallback { text-align: center; color: var(--ink-muted); padding-top: 40%; }
 .reader__frame { width: 100%; height: 85vh; border: 0; background: var(--paper); grid-column: 1 / -1; }
@@ -209,6 +210,18 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .reader__arrow { position: static; margin-top: 0; }
   .reader__count { grid-column: 2; grid-row: 2; margin: 0; align-self: center; }
 }
+
+.cite { border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.cite summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; padding: 1rem 0; font-weight: 500; }
+.cite summary::-webkit-details-marker { display: none; }
+.cite summary::after { content: "+"; color: var(--ink-muted); font-weight: 400; }
+.cite[open] summary::after { content: "\2212"; }
+.cite__block { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem 1rem; padding-bottom: 1.25rem; }
+.cite__label { font-size: 0.8125rem; color: var(--ink-muted); }
+.cite__copy { font: inherit; font-size: 0.75rem; padding: 0.25rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.cite__copy:hover { border-color: var(--ink); }
+.cite__text { grid-column: 1 / -1; margin: 0; padding: 0.9rem 1rem; background: #f1efe8; border-radius: 4px; color: #3d3c38; line-height: 1.55; overflow-wrap: anywhere; }
+pre.cite__text { font: 0.78rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; overflow-wrap: normal; }
 
 /* Essay (web edition) */
 .doc__dek { margin-top: 1rem; max-width: 36rem; font: italic 400 clamp(1.15rem, 2.2vw, 1.35rem)/1.4 var(--serif); color: #cfcdc5; }
