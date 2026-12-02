@@ -56,7 +56,7 @@ TEC seeks to respond to accessibility requests and address identified barriers w
 
 The homepage document viewer displays one page at a time. Its previous-page and next-page buttons have accessible names, can be operated by keyboard, and are disabled at the first and last pages. The left and right arrow keys also turn pages while the viewer is on screen. Page changes are announced to assistive technologies, and the text of each page is selectable.
 
-The downloadable PDF is tagged for document structure. An HTML version of Volume I is available at https://aryasomu.com/writing/the-epistemic-century.
+The downloadable PDF is tagged for document structure. An HTML version of Volume I is available at https://theepistemiccentury.com/writing/the-epistemic-century/.
 
 ### Ongoing improvements
 

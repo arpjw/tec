@@ -12,5 +12,6 @@ Static site for The Epistemic Century. No build step; serve the repo root (e.g. 
   ```
 
 - Policy pages (`/legal/`, `/privacy/`, ...): edit `content/policies/<route>.md`, then run `python3 tools/build_pages.py`. It regenerates every `<route>/index.html` and the shared header and footer, including those in `index.html`. Effective and last-updated dates are set at the top of the script.
+- Writing: each entry in `WRITING` in `tools/build_pages.py` is rendered from its HTML source (Volume I: `essay/src/essay.html`) to `/writing/<slug>/`, and listed in `feed.xml` and `sitemap.xml`. To add a volume, add an entry and a row to the Writing list in `index.html`, then run `python3 tools/build_pages.py`.
 - `vendor/pdfjs/`: self-hosted PDF.js 4.10.38 (Apache-2.0), so the site makes no third-party requests.
 - `fonts/`: Crimson Pro and Inter (SIL OFL, licenses alongside).
