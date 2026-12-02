@@ -68,6 +68,13 @@ img { display: block; max-width: 100%; height: auto; }
 .pillars li { display: flex; gap: 1.1rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--ink-muted); line-height: 1.6; }
 .pillars__num { font-size: 0.75rem; color: #9a978f; padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
 .pillars strong { font-weight: 500; color: var(--ink); }
+.agenda { margin-top: clamp(3.5rem, 8vw, 6rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2.5rem; }
+.agenda__title { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
+.agenda__note { margin-top: 0.5rem; font-size: 0.875rem; color: var(--ink-muted); line-height: 1.55; max-width: 16em; }
+.agenda__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 2.5rem; }
+.agenda__theme { padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.agenda__theme h4 { font-size: 0.8125rem; font-weight: 500; color: var(--ink); margin-bottom: 0.75rem; }
+.agenda__theme ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-muted); }
 
 /* Volume I */
 .volume { background: var(--bg); }
@@ -186,12 +193,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 @media (max-width: 900px) {
   .pillars { grid-template-columns: 1fr; gap: 0; }
   .pillars li { padding: 1.25rem 0; }
+  .agenda { grid-template-columns: 1fr; gap: 1.75rem; }
+  .agenda__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { grid-template-columns: 1fr; }
   .volume__card { grid-template-columns: 1fr; }
   .volume__cover { position: static; width: min(100%, 300px); }
 }
 
 @media (max-width: 720px) {
+  .agenda__grid { grid-template-columns: 1fr; gap: 1.75rem; }
   .nav__links { display: none; }
   .nav__cta { margin-left: auto; }
   .hero { min-height: 0; }
