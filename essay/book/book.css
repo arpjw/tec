@@ -1,0 +1,125 @@
+@font-face { font-family: "Crimson Pro"; src: url("../src/build/fonts/CrimsonPro-400.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Crimson Pro"; src: url("../src/build/fonts/CrimsonPro-600.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Crimson Pro"; src: url("../src/build/fonts/CrimsonPro-Italic-400.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Crimson Pro"; src: url("../src/build/fonts/CrimsonPro-Italic-600.ttf"); font-weight: 600; font-style: italic; }
+
+/* 6 x 9 in trim, 0.125 in bleed (Lulu: 6.25 x 9.25 in PDF pages), mirrored margins with a wider gutter. */
+@page {
+  size: 6in 9in;
+  bleed: 0.125in;
+  margin: 0.8in 0.72in 0.95in 0.9in;
+}
+@page :left {
+  margin-left: 0.72in; margin-right: 0.9in;
+  @top-left { content: "The Epistemic Century"; font: 400 7.5pt/1 "Crimson Pro"; letter-spacing: 0.22em; text-transform: uppercase;
+    vertical-align: bottom; padding-bottom: 0.2in; }
+  @bottom-left { content: counter(page); font: 400 9pt/1 "Crimson Pro"; vertical-align: top; padding-top: 0.28in; }
+}
+@page :right {
+  margin-left: 0.9in; margin-right: 0.72in;
+  @top-right { content: string(section); font: italic 400 9pt/1 "Crimson Pro"; vertical-align: bottom; padding-bottom: 0.2in; }
+  @bottom-right { content: counter(page); font: 400 9pt/1 "Crimson Pro"; vertical-align: top; padding-top: 0.28in; }
+}
+@page front { @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page :blank { @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page opening { @top-left { content: none; } @top-right { content: none; } }
+@page opening { counter-reset: page 1; }
+
+html { font-family: "Crimson Pro", Georgia, serif; font-size: 11.5pt; line-height: 1.45; color: #000;
+  font-variant-ligatures: common-ligatures; hyphens: auto; hyphenate-character: "-"; }
+body { margin: 0; }
+a { color: inherit; text-decoration: none; }
+
+.front { page: front; break-before: right; text-align: center; }
+.caps { text-transform: uppercase; letter-spacing: 0.24em; }
+
+/* Half title */
+.half-title { padding-top: 1.9in; font-size: 11pt; }
+.half-title p { margin: 0; }
+.half-title .vol { font-size: 8pt; margin-top: 0.16in; }
+
+/* Title page */
+.title-page { height: 7.2in; position: relative; }
+.title-page .kicker { padding-top: 1.25in; font-size: 8.5pt; margin: 0; }
+.title-page h1 { font-weight: 400; font-size: 25pt; line-height: 1.18; letter-spacing: 0.14em; text-transform: uppercase; margin: 0.32in 0 0; }
+.title-page h1 .the { display: block; text-transform: none; font-style: italic; letter-spacing: 0; font-size: 15pt; margin-bottom: 0.04in; }
+.title-page .dek { font-style: italic; font-size: 12pt; line-height: 1.35; margin: 0.34in auto 0; max-width: 3.2in; }
+.title-page .author { font-size: 10pt; margin: 0.55in 0 0; }
+.title-page .imprint { position: absolute; left: 0; right: 0; bottom: 0; }
+.title-page .imprint img { width: 1.35in; display: block; margin: 0 auto; }
+.title-page .date { font-size: 9pt; font-style: italic; margin: 0.14in 0 0; }
+
+/* Copyright page */
+.copyright { break-before: left; text-align: left; height: 7.2in; position: relative; hyphens: manual; }
+.copyright .block { position: absolute; left: 0; right: 0; bottom: 0; font-size: 8.75pt; line-height: 1.5; }
+.copyright p { margin: 0 0 0.09in; }
+
+/* Frontispiece */
+.frontispiece { page: front; break-before: left; }
+.frontispiece img { width: 1.9in; display: block; margin: 2.55in auto 0; }
+
+/* Preface */
+.preface { break-before: right; text-align: left; padding-top: 0.45in; }
+.preface .label { text-align: center; font-size: 8.5pt; margin: 0 0 0.34in; }
+.preface-body p { margin: 0; text-align: justify; }
+.preface-body p + p { text-indent: 1.3em; }
+.preface-sign { margin: 0.16in 0 0; text-align: right; font-size: 10pt; line-height: 1.3; break-before: avoid; }
+
+/* Dedication */
+.dedication { padding-top: 2.3in; font-style: italic; font-size: 12pt; line-height: 1.5; }
+.dedication p { margin: 0; text-align: center; }
+.dedication p + p { margin-top: 0.9em; }
+
+/* Contents */
+.contents { text-align: left; padding-top: 1.0in; hyphens: manual; }
+.contents .label { text-align: center; font-size: 8.5pt; margin: 0 0 0.42in; }
+.contents ol { list-style: none; padding: 0; margin: 0; }
+.contents li { margin: 0 0 0.075in; }
+.contents li a { display: block; position: relative; padding-left: 0.42in; padding-right: 0.45in; font-size: 11pt; line-height: 1.3; }
+.contents .toc-num { position: absolute; left: 0; top: 0.01in; font-size: 9pt; letter-spacing: 0.08em; }
+.contents li a::after { content: target-counter(attr(href url), page); position: absolute; right: 0; top: 0; font-size: 10.5pt; }
+.contents li.toc-back { margin-top: 0.2in; }
+
+/* Essay */
+.essay { counter-reset: sec; }
+.essay-head { page: opening; break-before: right; padding-top: 1.35in; margin-bottom: 0.5in; text-align: center; string-set: section "Introduction"; }
+.essay-head .label { font-size: 8pt; margin: 0; }
+.essay .essay-head p { text-align: center; }
+.essay-title { font-weight: 400; font-size: 22pt; line-height: 1.15; letter-spacing: 0.12em; text-transform: uppercase; margin: 0.22in 0 0.2in; }
+.essay-byline { font-style: italic; font-size: 11pt; margin: 0; }
+.essay-head .rule { width: 0.6in; margin: 0.34in auto 0; border-top: 0.5pt solid #000; }
+
+.essay p { margin: 0; text-align: justify; orphans: 2; widows: 2; }
+.essay p + p { text-indent: 1.3em; }
+.essay .dropcap { float: left; font-size: 43pt; line-height: 1; margin: 0.015in 0.07in -0.1in 0; }
+.essay .smallcaps { text-transform: uppercase; font-size: 0.82em; letter-spacing: 0.08em; }
+
+.essay h2 { counter-increment: sec; string-set: section content(text); font-weight: 400; font-style: italic; font-size: 14.5pt; line-height: 1.2;
+  text-align: center; margin: 0.42in 0.2in 0.18in; break-after: avoid; hyphens: manual; }
+.essay h2::before { content: counter(sec, upper-roman); display: block; font-style: normal; font-size: 9pt; letter-spacing: 0.2em; margin-bottom: 0.08in; }
+.essay h2[data-short] { string-set: section attr(data-short); }
+.essay h2 + p { text-indent: 0; }
+
+.essay p.runin { text-indent: 0; margin-top: 0.1in; }
+.essay p.runin strong { font-style: italic; font-weight: 600; margin-right: 0.2em; }
+
+.fn { font-size: 6.5pt; line-height: 0; vertical-align: super; padding-left: 0.04em; }
+
+.notes { break-before: page; string-set: section "Notes"; padding-top: 0.2in; }
+.notes h2 { counter-increment: none; font-style: normal; text-transform: uppercase; letter-spacing: 0.24em; font-size: 8.5pt; margin: 0 0 0.3in; }
+.notes h2::before { content: none; }
+.notes ol { margin: 0; padding-left: 1.3em; font-size: 9.5pt; line-height: 1.45; }
+.notes li { margin-bottom: 0.08in; text-align: left; }
+.notes a { word-break: break-all; }
+
+/* Colophon */
+.colophon { page: front; break-before: right; text-align: center; padding-top: 1.5in; }
+.colophon img { width: 0.62in; display: block; margin: 0 auto 0.36in; }
+.colophon .motto { font-style: italic; font-size: 13pt; margin: 0 0 0.26in; }
+.colophon .small { font-size: 9pt; line-height: 1.5; max-width: 3.3in; margin: 0 auto 0.08in; }
+.colophon .copy-no { margin: 0.45in 0 0; font-style: italic; font-size: 11pt; }
+.colophon .line, .limitation .line { display: inline-block; width: 0.55in; border-bottom: 0.5pt solid #000; margin: 0 0.06in; }
+.colophon .sign { margin: 0.7in 0 0; }
+.colophon .sign .rule { display: block; width: 2.2in; margin: 0 auto 0.08in; border-top: 0.5pt solid #000; }
+.colophon .sign .caps { font-size: 7.5pt; }
+.trailing-blank { page: front; break-before: page; }
