@@ -6,7 +6,9 @@ and emits the page-geometry CSS that book.css builds on.
 
 TRIM_W, TRIM_H, BLEED = 6.0, 9.0, 0.125
 # Interior margins in inches. Lulu: >= 0.5 in safety, >= 0.2 in gutter (books under 60 pp need no gutter addition).
-MARGIN = dict(top=0.8, bottom=0.95, outer=0.72, inner=0.9)
+MARGIN = dict(top=0.85, bottom=0.85, outer=0.75, inner=0.95)
+FURNITURE = 0.65  # running heads and folios: center line, inches from the trim edge (Lulu safety is 0.5 in)
+HEAD_PT, FOLIO_PT = 9, 9  # tallest running-head size and folio size, set in book.css
 SINK = 1.35  # drop from the top margin to the first element of every opening page
 PLATE = dict(width=1.2, optical_center=0.46)  # frontispiece emblem width (in) and center height (fraction of trim from top)
 
@@ -40,10 +42,14 @@ def geometry_css():
     plate_side = (m["inner"] + m["outer"]) / 2
     plate_h = PLATE["width"] * 484 / 519  # tec-mark.svg viewBox
     plate_top = PLATE["optical_center"] * TRIM_H - plate_h / 2 - m["top"]
+    head_pad = m["top"] - FURNITURE - HEAD_PT / 72 / 2
+    folio_pad = m["bottom"] - FURNITURE - FOLIO_PT / 72 / 2
     return f"""
 @page {{ size: {TRIM_W}in {TRIM_H}in; bleed: {BLEED}in; margin: {m['top']}in {m['outer']}in {m['bottom']}in {m['inner']}in; }}
 @page :left {{ margin-left: {m['outer']}in; margin-right: {m['inner']}in; }}
 @page :right {{ margin-left: {m['inner']}in; margin-right: {m['outer']}in; }}
+@page :left {{ @top-left {{ padding-bottom: {head_pad:.4f}in; }} @bottom-left {{ padding-top: {folio_pad:.4f}in; }} }}
+@page :right {{ @top-right {{ padding-bottom: {head_pad:.4f}in; }} @bottom-right {{ padding-top: {folio_pad:.4f}in; }} }}
 @page plate:left {{ margin-left: {plate_side}in; margin-right: {plate_side}in; }}
 :root {{ --sink: {SINK}in; --text-h: {text_h}in; --plate-w: {PLATE['width']}in; --plate-top: {plate_top:.3f}in; }}
 """

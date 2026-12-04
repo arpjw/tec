@@ -12,9 +12,8 @@
 This edition is **not yet fully print-ready**. Two steps remain: compare the cover to Lulu's template, and approve one physical proof.
 
 ## Production changelog (this pass)
-- **Words split across a page turn:** none remain. The build finds them and fixes each one automatically:
-  - "independence" (preface, pp. 5–6): its paragraph's word spacing was tightened by 0.03 em (about 0.3 pt). It now ends p. 5 as a whole word.
-  - "inevitability" (pp. 28–29) and "trustworthy" (pp. 30–31): each word was kept unhyphenated and moved whole to the next page. Spacing tweaks either didn't fix the break or left a looser line.
+- **Page geometry:** new margins, with running heads and folios moved inside Lulu's safety zone (see above).
+- **Words split across a page turn:** none remain. The build now finds and fixes these automatically, either by tightening a paragraph's word spacing by up to 0.03 em or by keeping the word whole. With the new margins, only one fix was needed: "automatically" is kept whole. "independence," "inevitability," and "trustworthy" no longer fall at a page turn.
 - **Table of contents:** hyphenated compounds can't split at the hyphen any more ("special-occasion" now stays on one line).
 - **Running head:** the left-page head now comes from the volume title instead of being hard-coded.
 - **Preface:** the closing paragraph is still on the same page as the signature block, and the whitespace is unchanged.
@@ -24,15 +23,30 @@ This edition is **not yet fully print-ready**. Two steps remain: compare the cov
   - The published essay is at `manuscripts/volume-i-published.html` (the website version from before the print edits), and the print edits are in `manuscripts/volume-i-print-edits.diff`.
   - Revisions 1 and 2 of the PDFs are in `out/previous/`.
 
+## Page geometry revision (after Lulu's interior preview)
+Measured from the trim edge. "Head" and "folio" are the running header and page number; "head top edge" is the tallest letter of the header.
+| | Previous (rev. 3) | Revised |
+|---|---|---|
+| Top / bottom margin | 0.80 / 0.95 in | 0.85 / 0.85 in |
+| Inner / outer margin | 0.90 / 0.72 in | 0.95 / 0.75 in |
+| Text block | 4.38 × 7.25 in | 4.30 × 7.30 in |
+| Running head center (top edge) | 0.54 in (0.47 in, **inside Lulu's 0.5 in safety zone**) | 0.65 in (0.58 in) |
+| Folio center (bottom edge) | 0.61 in (0.54 in) | 0.65 in (0.58 in) |
+| Closest text to any trim edge | 0.47 in ✗ | 0.58 in ✓ |
+| Pages | 36 | 36 (section X moves from p. 12 to p. 13; contents updated) |
+| Cover | 14.0 × 10.75 in, 0.25 in spine | unchanged (same 24–84 page spine tier) |
+
+Bleed: the interior PDF keeps 0.125 in bleed (6.25 × 9.25 in pages, 6 × 9 TrimBox), even though nothing runs to the edge. Lulu's Book Creation Guide gives this as the required page size for a 6 × 9 interior, and says Lulu "requires a 0.125 in bleed margin for all files." This also matches how Lulu's preview displayed the pages.
+
 ## Interior preflight
 | Check | Result |
 |---|---|
 | Boxes | MediaBox = BleedBox = 6.25 × 9.25 in. TrimBox = 6 × 9 in, inset 0.125 in on every side. This matches Lulu's 6 × 9 page size and its required 0.125 in bleed ✓ |
-| Margins | top 0.8, bottom 0.95, outer 0.72, inner 0.9 in. Lulu requires at least 0.5 in safety and a 0.2 in gutter, and recommends an extra gutter only above 60 pages ✓ |
+| Margins | top 0.85, bottom 0.85, outer 0.75, inner 0.95 in (mirrored). Running heads and folios are centered 0.65 in from the trim. All text is at least 0.58 in from any trim edge, and Lulu requires at least 0.5 in safety ✓ |
 | Page count | 36. Lulu's hardcover minimum is 24. Lulu's guide doesn't state a page-count increment; the build always pads to an even count ✓ |
 | Blank pages | pp. 8, 10, 12, 32, 34, 36 are empty (every pixel white) and are left-hand pages or the last page ✓ |
 | Openings on right-hand pages | Half-title 1, title 3, preface 5, dedication 9 (no page number), contents 11, essay 13, notes 33, colophon 35 ✓ |
-| Contents | Page numbers 2 3 4 5 6 8 9 10 12 12 14 15 17 21 match the page numbers printed at the foot of each section's page ✓ |
+| Contents | Page numbers 2 3 4 5 6 8 9 10 12 13 14 15 17 21 match the page numbers printed at the foot of each section's page ✓ |
 | Fonts | Crimson Pro, Crimson Pro Italic, and Crimson Pro SemiBold Italic: all embedded and subset ✓ |
 | Images | No raster images. Both emblems are vector ✓ |
 | Color and transparency | Black only (prints as standard black-and-white on cream); no transparency or soft masks ✓ |
