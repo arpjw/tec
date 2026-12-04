@@ -9,10 +9,12 @@ DEK = "How AI could change the institutions that generate, test, fund, and act o
 SOURCE = Path(__file__).resolve().parent.parent / "src" / "essay.html"
 FIRST_PUBLISHED = "October 11, 2026, at <span class=\"url\">theepistemiccentury.com/writing/the-epistemic-century</span>"
 PRINTED = "December 2026"
+COPYRIGHT_YEAR = 2026
 MOTTO = "The Future Belongs to Those Who Understand It"
 IMPRINT = "The Epistemic Century is a private investment and research firm founded by Arya Somu in November 2026."
 PUBLISHER = "The Epistemic Century LLC"
 
+# Optional front matter: set PREFACE or DEDICATION to None to omit the section.
 PREFACE_TITLE = "Founder&rsquo;s Preface"
 PREFACE_SIGN = f"<span class=\"caps\">{AUTHOR}</span><br>Founder, {TITLE}<br><em>December 2026</em>"
 PREFACE = """\

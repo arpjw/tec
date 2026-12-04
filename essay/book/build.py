@@ -7,11 +7,13 @@ Series design: series.py (geometry, colors, cover layout) and book.css (typograp
 Volume content and edition details: volume_<n>.py. Writes essay/book/out/<volume>/interior.pdf and cover.pdf.
 """
 import base64
+import html as htmllib
 import importlib
 import io
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import img2pdf
@@ -43,6 +45,7 @@ def essay_parts(v):
     contents = re.search(r'<section class="contents">.*?<ol>(.*?)</ol>', src, re.S).group(1)
     body = re.search(r"</header>(.*?)</article>", src, re.S).group(1)
     contents = re.sub(r'<span class="toc-num">(\d+)</span>', lambda m: f'<span class="toc-num">{S.ROMANS[int(m.group(1)) - 1]}</span>', contents)
+    contents = re.sub(r"(?<=>)([^<]*?)(\w+-\w+)", r'\1<span class="keep">\2</span>', contents)  # never break a compound in the contents
     return contents, body
 
 
@@ -59,7 +62,18 @@ def interior_html(v, extra_blank):
     logo = svg_data_uri(ROOT / "assets" / "tec-logo-ink.svg", {"#1C1C1C": "#000000"})
     mark = ink_mark()
     the, *caps = v.TITLE_LINES
-    preface_body, preface_last = preface_html(v)
+    preface = dedication = ""
+    if v.PREFACE:
+        preface_body, preface_last = preface_html(v)
+        preface = f"""<section class="front preface">
+  <p class="label caps">{v.PREFACE_TITLE}</p>
+  <div class="preface-body">{preface_body}
+  <div class="preface-close">{preface_last}
+  <p class="preface-sign">{v.PREFACE_SIGN}</p></div></div>
+</section>
+"""
+    if v.DEDICATION:
+        dedication = f'<section class="front dedication"><div class="dedication-body">{v.DEDICATION}</div></section>\n'
     edition_line = f"{ed['name']} &middot; {v.PRINTED}" if ed else v.PRINTED
     copyright_edition = f"<p>{ed['name']}, {v.PRINTED}. {ed['notice']}</p>" if ed else f"<p>First printing, {v.PRINTED}.</p>"
     limitation = f"""
@@ -74,7 +88,7 @@ def interior_html(v, extra_blank):
 <meta name="author" content="{v.AUTHOR}"><style>{S.geometry_css()}</style><link rel="stylesheet" href="book.css"></head><body>
 
 <section class="front half-title">
-  <p class="caps">{v.TITLE}</p>
+  <p class="book-title caps">{v.TITLE}</p>
   <p class="vol caps">{vol}</p>
 </section>
 
@@ -93,20 +107,13 @@ def interior_html(v, extra_blank):
 
 <section class="front copyright"><div class="block">
   <p><em>{v.TITLE}</em>, {vol}{"<br>" + ed["name"] if ed else ""}</p>
-  <p>Copyright &copy; 2026 {v.AUTHOR}. All rights reserved. No part of this book may be reproduced in any form without written permission from the author.</p>
+  <p>Copyright &copy; {v.COPYRIGHT_YEAR} {v.AUTHOR}. All rights reserved. No part of this book may be reproduced in any form without written permission from the author.</p>
   <p>First published {v.FIRST_PUBLISHED}.</p>
   {copyright_edition}
   <p>Published by {v.PUBLISHER}.</p>
 </div></section>
 
-<section class="front preface">
-  <p class="label caps">{v.PREFACE_TITLE}</p>
-  <div class="preface-body">{preface_body}
-  <div class="preface-close">{preface_last}
-  <p class="preface-sign">{v.PREFACE_SIGN}</p></div></div>
-</section>
-
-<section class="front dedication"><div class="dedication-body">{v.DEDICATION}</div></section>
+{preface}{dedication}
 
 <section class="front contents">
   <p class="label caps">Contents</p>
@@ -132,12 +139,99 @@ def interior_html(v, extra_blank):
 </body></html>"""
 
 
+# Ways to resolve a word hyphenated across a page turn: tighten the paragraph's word spacing by an
+# imperceptible amount so its lines break differently, or keep the word whole. The option leaving the
+# loosest page-final line tightest wins.
+TURN_FIXES = ["-0.01em", "-0.02em", "-0.03em", "keep"]
+
+
+def apply_turn_fixes(html, fixes):
+    """fixes maps (word before, broken word) to a TURN_FIXES entry. Edits body text and <p> tags only."""
+    head, sep, body = html.partition("<body>")
+    for (before, word), fix in fixes.items():
+        pat = re.compile(re.escape(before) + r"(\s+)" + re.escape(word) + r"(?![\w-])")
+        m = pat.search(body)
+        if not m:
+            continue
+        if fix == "keep":
+            body = body[: m.start()] + pat.sub(lambda g: f'{before}{g.group(1)}<span class="keep">{word}</span>', body[m.start():], 1)
+        else:
+            p = body.rfind("<p", 0, m.start())
+            body = body[:p] + f'<p style="word-spacing: {fix}"' + body[p + 2:]
+    return head + sep + body
+
+
+def page_lines(pdf):
+    """Lines of words (x0, x1, text) inside the text block, per page, from pdftotext word boxes."""
+    xml = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
+    top = (S.BLEED + S.MARGIN["top"]) * 72 - 1
+    bottom = (S.BLEED + S.TRIM_H - S.MARGIN["bottom"]) * 72 + 1
+    pages = []
+    for page in re.findall(r"<page .*?</page>", xml, re.S):
+        lines = {}
+        for x0, y0, x1, y1, w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', page):
+            if float(y0) > top and float(y1) < bottom:
+                lines.setdefault(round(float(y0)), []).append((float(x0), float(x1), htmllib.unescape(w)))
+        pages.append([sorted(lines[y]) for y in sorted(lines)])
+    return pages
+
+
+def page_turns(pages, html):
+    """(word before, word) for every word hyphenated across a page turn."""
+    text = htmllib.unescape(re.sub(r"<[^>]+>", "", html))
+    found = set()
+    for here, there in zip(pages, pages[1:]):
+        if here and there and len(here[-1]) > 1 and here[-1][-1][2].endswith("-"):
+            head = here[-1][-1][2][:-1]
+            tail = re.match(r"[\w’'-]*", there[0][0][2]).group(0)
+            word = f"{head}-{tail}" if f"{head}-{tail}" in text else head + tail
+            found.add((re.sub(r"^\W+", "", here[-1][-2][2]), word))
+    return found
+
+
+def loosest_page_end(pages):
+    """Worst ratio of a justified page-final line's mean word gap to its page's median gap."""
+    worst = 1.0
+    for lines in pages:
+        gaps = sorted(sum(b[0] - a[1] for a, b in zip(l, l[1:])) / (len(l) - 1) for l in lines if len(l) > 4)
+        if len(gaps) < 5 or len(lines[-1]) < 5:
+            continue
+        last = lines[-1]
+        worst = max(worst, sum(b[0] - a[1] for a, b in zip(last, last[1:])) / (len(last) - 1) / gaps[len(gaps) // 2])
+    return worst
+
+
 def build_interior(v, out_dir):
     out = out_dir / "interior.pdf"
-    doc = HTML(string=interior_html(v, False), base_url=str(BOOK) + "/").render()
-    if len(doc.pages) % 2:
-        doc = HTML(string=interior_html(v, True), base_url=str(BOOK) + "/").render()
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / "probe.pdf"
+
+        def render(fixes):
+            html = apply_turn_fixes(interior_html(v, False), fixes)
+            doc = HTML(string=html, base_url=str(BOOK) + "/").render()
+            if len(doc.pages) % 2:
+                html = apply_turn_fixes(interior_html(v, True), fixes)
+                doc = HTML(string=html, base_url=str(BOOK) + "/").render()
+            doc.write_pdf(probe)
+            pages = page_lines(probe)
+            return doc, page_turns(pages, html), loosest_page_end(pages)
+
+        fixes = {}
+        doc, turns, _ = render(fixes)
+        while turns:
+            key = sorted(turns)[0]
+            if key in fixes:
+                raise SystemExit(f"Cannot resolve the page-turn hyphenation of {key[1]!r}")
+            tried = []
+            for fix in TURN_FIXES:
+                trial = {**fixes, key: fix}
+                d, t, loose = render(trial)
+                tried.append((len(t), loose, TURN_FIXES.index(fix), fix))
+            fixes[key] = min(tried)[3]
+            doc, turns, _ = render(fixes)
     doc.write_pdf(out)
+    for (before, word), fix in sorted(fixes.items()):
+        print(f"page turn: {before} {word} -> {fix}")
     return out, len(doc.pages)
 
 
